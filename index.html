@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArchiLoops — architecture, in loops</title>
+<meta name="description" content="ArchiLoops is a self-improving AI harness that creates architectural designs within building codes. Set the rules and the style; the AI generates, checks itself and visualises the result.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1C1917; --text:#57534E; --quiet:#78716C; --line:#E7E5E4; --cream:#FAF8F4;
+  --terra:#B33F1F; --terra-light:#E57553; --wash:#FBEDE6; --pass:#2F6B3E; --passwash:#E7F2EA;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#FFFFFF;color:#0A0A0A;font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.5}
+a{color:var(--terra)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:24px;padding-right:24px}
+h1,h2,h3{font-family:Fraunces,ui-serif,Georgia,serif;color:var(--ink);margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.12;font-weight:700}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.15;font-weight:700}
+h3{font-size:19px;font-weight:600;line-height:1.35}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--terra);margin:0 0 14px}
+.lead{font-size:18px;line-height:1.6;color:var(--text);margin:16px auto 0;max-width:640px}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:12px}
+.center{text-align:center}
+
+nav.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;min-height:60px;gap:16px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--terra);text-decoration:none;font-size:17px;letter-spacing:.02em}
+.chip{font-size:12px;color:var(--quiet);border:1px solid var(--line);border-radius:9999px;padding:3px 10px}
+nav .pill{margin-left:auto;min-height:40px;padding:0 18px;font-size:15px;white-space:nowrap}
+@media (max-width:520px){nav .chip{display:none}}
+
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 26px;border-radius:9999px;font-weight:500;text-decoration:none;border:1px solid transparent}
+.pill.terra{background:var(--terra);color:#FFFFFF}
+.pill.terra:hover{background:#9A3519}
+.pill.outline{background:#FFFFFF;color:#0A0A0A;border-color:#D6D3D1}
+.pill.white{background:#FFFFFF;color:var(--terra);font-size:17px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+
+.hero{background:linear-gradient(180deg,#FFFFFF 0%,var(--cream) 100%);padding:72px 0 80px}
+.shift{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px;font-size:15px;color:var(--text)}
+.shift s{color:var(--quiet)}
+.shift b{color:var(--terra)}
+
+/* ---------- product window: chat + live model, 15 s loop ---------- */
+.fit{margin:52px auto 0;max-width:1040px;text-align:left}
+.app{width:1040px;height:600px;transform-origin:top left;background:#FFFFFF;border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 60px -30px rgba(28,25,23,.35);overflow:hidden;display:flex;flex-direction:column;font-size:13px}
+.tbar{height:40px;flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#E7E5E4;display:block}
+.tabs{display:flex;gap:2px;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--quiet)}
+.tabs span{padding:4px 10px;border-radius:6px}
+.tabs span.on{background:var(--cream);color:var(--ink)}
+.body{flex:1 1 auto;display:flex;min-height:0}
+.chat{width:410px;flex:0 0 auto;border-right:1px solid var(--line);display:flex;flex-direction:column;background:#FFFFFF}
+.msgs{flex:1 1 auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.m{max-width:92%;line-height:1.5}
+.m.u{align-self:flex-end;background:var(--cream);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:9px 12px;color:var(--ink)}
+.m.a{align-self:flex-start;color:var(--ink);padding-left:26px;position:relative}
+.m.a::before{content:"";position:absolute;left:0;top:3px;width:16px;height:16px;border-radius:50%;background:var(--terra);box-shadow:inset 0 0 0 4px #F7D3C4}
+.m .k{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.m .k span{font-size:11.5px;border:1px solid var(--line);border-radius:9999px;padding:2px 9px;color:var(--text);background:#FFFFFF}
+.m .k span.r{color:var(--terra);border-color:#F2C6B6}
+.m .k span.g{color:var(--pass);border-color:#BFDCC7}
+.m b.f{color:var(--terra)} .m b.p{color:var(--pass)}
+.m .src{font-size:11px;color:var(--quiet);white-space:nowrap}
+.composer{margin:8px 14px 14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--quiet);display:flex;align-items:center;gap:8px}
+.composer .caret{width:1.5px;height:16px;background:var(--terra);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.viewport{flex:1 1 auto;position:relative;background:var(--cream);min-width:0}
+.vl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.vt{position:absolute;left:14px;top:12px;font-size:12px;color:var(--quiet);font-family:"IBM Plex Mono",monospace}
+.status{position:absolute;right:14px;top:10px;height:26px;width:150px}
+.status span{position:absolute;inset:0;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.st0{background:#FFFFFF;border:1px solid var(--line);color:var(--quiet)}
+.st1{background:var(--wash);color:var(--terra)}
+.st2{background:var(--passwash);color:var(--pass)}
+.duo{display:flex;gap:14px;padding:44px 14px 14px;width:100%;height:100%}
+.duo>div{flex:1 1 0;background:#FFFFFF;border:1px solid var(--line);border-radius:12px;position:relative;display:flex;align-items:center;justify-content:center}
+.duo .cap2{position:absolute;left:12px;top:10px;font-size:12px;color:var(--quiet)}
+
+/* timing: one class per moment, all on the 15 s clock */
+.t{animation:15s infinite both}
+.t01{animation-name:t01}.t06{animation-name:t06}.t10{animation-name:t10}.t14{animation-name:t14}
+.t35{animation-name:t35}.t39{animation-name:t39}.t44{animation-name:t44}.t53{animation-name:t53}
+.t68{animation-name:t68}.t74{animation-name:t74}.t78{animation-name:t78}
+@keyframes t01{0%{opacity:0;transform:translateY(8px)}3%,97%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes t06{0%,6%{opacity:0;transform:translateY(8px)}9%,97%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes t10{0%,10%{opacity:0}13%,65%{opacity:1}67%,100%{opacity:0}}
+@keyframes t14{0%,14%{opacity:0}17%,65%{opacity:1}67%,100%{opacity:0}}
+@keyframes t35{0%,34%{opacity:0;transform:scaleY(0)}39%,65%{opacity:1;transform:scaleY(1)}67%,100%{opacity:0}}
+@keyframes t39{0%,38%{opacity:0;transform:scaleY(0)}43%,65%{opacity:1;transform:scaleY(1)}67%,100%{opacity:0}}
+@keyframes t44{0%,43%{opacity:0;transform:translateY(8px)}46%,97%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes t53{0%,52%{opacity:0;transform:translateY(8px)}55%,97%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes t68{0%,67%{opacity:0;transform:translateY(8px)}70%,97%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes t74{0%,73%{opacity:0;transform:translateY(8px)}76%,97%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes t78{0%,65%{opacity:0}68%,97%{opacity:1}100%{opacity:0}}
+.st0{animation:st0 15s infinite both}.st1{animation:st1 15s infinite both}.st2{animation:st2 15s infinite both}
+@keyframes st0{0%,43%{opacity:1}44%,100%{opacity:0}}
+@keyframes st1{0%,43%{opacity:0}44%,52%{opacity:1}53%,100%{opacity:0}}
+@keyframes st2{0%,52%{opacity:0}53%,97%{opacity:1}100%{opacity:0}}
+.bn1{animation:bn1 15s infinite both}.bn2{animation:bn2 15s infinite both}
+@keyframes bn1{0%,43%{opacity:0}45%,51%{opacity:1}53%,100%{opacity:0}}
+@keyframes bn2{0%,51%{opacity:0}53%,65%{opacity:1}67%,100%{opacity:0}}
+.loopbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--quiet);white-space:nowrap;animation:lb 15s infinite both}
+.loopbar .ls{padding:5px 11px;border-radius:9999px;border:1px solid var(--line);background:#FFFFFF}
+.loopbar .lr{position:relative;width:62px;height:16px}.loopbar .lr i{position:absolute;inset:0;font-style:normal;color:var(--ink)}
+.lg{animation:lg 15s infinite}.lc{animation:lc 15s infinite}.lf{animation:lf 15s infinite}.r1{animation:r1 15s infinite both}.r2{animation:r2 15s infinite both}
+@keyframes lb{0%,30%{opacity:0}33%,65%{opacity:1}67%,100%{opacity:0}}
+@keyframes lg{0%,33%{background:#FFFFFF;color:var(--quiet)}34%,42%{background:var(--terra);color:#FFFFFF}43%,50%{background:#FFFFFF;color:var(--quiet)}51%,53%{background:var(--terra);color:#FFFFFF}54%,100%{background:#FFFFFF;color:var(--quiet)}}
+@keyframes lc{0%,42%{background:#FFFFFF;color:var(--quiet)}43%,47%{background:var(--wash);color:var(--terra)}48%,53%{background:#FFFFFF;color:var(--quiet)}54%,100%{background:var(--passwash);color:var(--pass)}}
+@keyframes lf{0%,47%{background:#FFFFFF;color:var(--quiet)}48%,50%{background:var(--terra);color:#FFFFFF}51%,100%{background:#FFFFFF;color:var(--quiet)}}
+@keyframes r1{0%,50%{opacity:1}51%,100%{opacity:0}}
+@keyframes r2{0%,50%{opacity:0}51%,100%{opacity:1}}
+.grow{transform-box:fill-box;transform-origin:bottom}
+.typing{animation:typing 15s infinite both;overflow:hidden}
+@keyframes typing{0%,39%{opacity:0;max-height:0}40%,43%{opacity:1;max-height:24px}44%,100%{opacity:0;max-height:0}}
+
+.stepsbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1040px;margin:18px auto 0;text-align:left}
+.sb{border-top:3px solid var(--line);padding-top:10px;color:var(--quiet)}
+.sb b{display:block;color:var(--ink);font-family:Fraunces,ui-serif,Georgia,serif;font-size:17px;font-weight:600}
+.sb1{animation:sb1 15s infinite}.sb2{animation:sb2 15s infinite}.sb3{animation:sb3 15s infinite}
+@keyframes sb1{0%,32%{border-top-color:var(--terra)}34%,100%{border-top-color:var(--line)}}
+@keyframes sb2{0%,32%{border-top-color:var(--line)}34%,65%{border-top-color:var(--terra)}67%,100%{border-top-color:var(--line)}}
+@keyframes sb3{0%,65%{border-top-color:var(--line)}67%,99%{border-top-color:var(--terra)}100%{border-top-color:var(--line)}}
+.note{margin-top:14px;font-size:13px;color:var(--quiet)}
+@media (prefers-reduced-motion: reduce){
+  .t,.st0,.st1,.st2,.bn1,.bn2,.loopbar,.loopbar *,.typing,.sb1,.sb2,.sb3,.composer .caret{animation:none!important}
+  .t,.bn2,.loopbar{opacity:1;transform:none}.loopbar{transform:translateX(-50%)}
+  .t78,.st0,.st1,.typing,.bn1,.r1{opacity:0}
+  .lc{background:var(--passwash)!important;color:var(--pass)!important}
+  .st2{opacity:1}
+}
+@media (max-width:700px){.stepsbar{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- three case screens (static) ---------- */
+.case .fit{margin-top:40px}
+.app.sm{height:520px}
+.doc{position:absolute;left:24px;right:24px;top:44px;bottom:20px;background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:18px 20px;overflow:hidden}
+.dh{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet);font-weight:700;margin-bottom:8px}
+.dr{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:9px 2px}
+.dr em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:var(--terra);letter-spacing:.04em}
+.tog{width:26px;height:15px;border-radius:9999px;background:var(--pass);position:relative;flex:0 0 auto}
+.tog::after{content:"";position:absolute;right:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#FFFFFF}
+.chips2{display:flex;gap:6px;flex-wrap:wrap}
+.chips2 span{border-radius:9999px;padding:5px 11px;background:var(--wash);color:var(--terra);font-weight:500}
+.sw2{display:flex;gap:6px;margin-top:12px}.sw2 i{flex:1 1 0;height:40px;border-radius:8px;display:block}
+.pillx{position:absolute;right:14px;top:10px;border-radius:9999px;padding:4px 14px;font-size:12px;font-weight:700}
+.pillx.bad{background:var(--wash);color:var(--terra)}
+.center-svg{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%)}
+.duo2{position:absolute;left:14px;right:14px;top:44px;bottom:14px;display:flex;gap:14px}
+.duo2>div{flex:1 1 0;background:#FFFFFF;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px}
+.optn{font-family:Fraunces,ui-serif,Georgia,serif;font-weight:600;font-size:17px;color:var(--ink)}
+.optk{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.optk span{border:1px solid var(--line);border-radius:9999px;padding:3px 10px;font-size:12px;color:var(--text)}
+.optk span.ok{color:var(--pass);border-color:#BFDCC7;font-weight:700}
+.cream{background:var(--cream)}
+.meet{display:flex;align-items:stretch;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px auto 0;max-width:820px;text-align:left}
+.meet>div{flex:1 1 260px;background:#FFFFFF;border:1px solid var(--line);border-radius:14px;padding:12px 16px;color:var(--ink);font-weight:500}
+.meet>div:last-child{background:var(--wash);border-color:#F2C6B6}
+.meet small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--terra);margin-bottom:2px}
+.meet>span{align-self:center;color:var(--terra);font-size:20px}
+.pillx.good{background:var(--passwash);color:var(--pass)}
+/* ---------- sections ---------- */
+section{padding:84px 0}
+.pains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px;text-align:left}
+.pain{border:1px solid var(--line);border-radius:16px;padding:22px;background:#FFFFFF}
+.pain p{margin:8px 0 0;color:var(--text)}
+.flows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:40px;text-align:left}
+.flow{border:1px solid var(--line);border-radius:16px;padding:22px;background:#FFFFFF}
+.flow h3{font-size:20px}
+.flow p{margin:6px 0 16px;color:var(--text)}
+.flow svg{width:100%;height:auto;display:block}
+.flow svg text{font-family:"DM Sans",-apple-system,sans-serif}
+@media (max-width:760px){.flows{grid-template-columns:1fr}}
+.flow svg.tall{display:none}
+@media (max-width:560px){.flow svg.wide{display:none}.flow svg.tall{display:block;max-width:340px;margin:0 auto}}
+.talks{margin:28px auto 0;max-width:720px;font-size:14px;color:var(--quiet)}
+.teach{margin:32px auto 0;max-width:720px;font-size:16px;color:var(--text)}.teach b{color:var(--ink)}.teach small{display:block;margin-top:2px;font-size:13px;color:var(--quiet)}.teach span{display:block;margin-top:8px;font-size:18px;font-family:Fraunces,ui-serif,Georgia,serif;font-style:italic;color:var(--terra)}
+.pain .x{width:30px;height:30px;border-radius:50%;background:var(--wash);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+
+.band{background:var(--terra);color:#FFFFFF;clip-path:polygon(0 8%,100% 0,100% 100%,0 100%);padding:110px 0 80px}
+.band .eyebrow{color:#FCD9CB}
+.band h2{color:#FFFFFF}
+.band .lead{color:#FCE4DA}
+.band a{color:#FFFFFF}
+
+.cta{background:linear-gradient(135deg,#1C1917 0%,#44403C 100%);color:#FFFFFF}
+.cta h2{color:#FFFFFF}
+.cta .lead{color:#D6D3D1}
+.cta .fine{margin-top:20px;font-size:13px;color:#A8A29E}
+
+footer{background:var(--cream);border-top:1px solid var(--line);padding:32px 0;font-size:14px;color:var(--quiet)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .pains{grid-template-columns:minmax(0,1fr)}
+  .hero{padding:48px 0 56px}
+  section{padding:60px 0}
+  .band{padding-top:84px}
+}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="#">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20h18M5 20V9l7-5 7 5v11"/><path d="M9.5 13.5a3 3 0 1 1 1 2.2"/></svg>
+      ArchiLoops
+    </a>
+    <span class="chip">Early prototype</span>
+    <a class="pill terra" href="#pilot">Pilot it</a>
+  </div>
+</nav>
+
+<main>
+<header class="hero center">
+  <div class="wrap">
+    <p class="eyebrow">AI design harness for architecture</p>
+    <h1>Architecture, in loops.</h1>
+    <p class="lead" style="max-width:760px">Define the standard. The building follows, round by round.</p>
+
+    <div class="fit" id="fit">
+      <div class="app" id="app" role="img" aria-label="ArchiLoops interface concept: the architect talks to the AI on the left while the building is created and checked live on the right">
+        <div class="tbar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <div class="tabs"><span class="on">clinic</span><span>DESIGN.md</span><span>rules/</span><span>model.ifc</span></div>
+        </div>
+        <div class="body">
+          <div class="chat">
+            <div class="msgs">
+              <div class="m u t t01">A neighbourhood clinic, two storeys, on this 40 × 30 m plot. Timber, calm, daylight in the waiting area. Barrier-free.</div>
+              <div class="m a t t06">Standard set. I'll check every round against:
+                <div class="k"><span>DIN 18040-1</span><span>MBO § 6 setbacks</span><span>Brief areas</span><span>Style: timber, calm</span></div>
+              </div>
+              <div class="m a typing" style="color:var(--quiet)">Generating round 1…</div>
+              <div class="m a t t44">Round 1: <b class="f">23 of 48 checks fail.</b> Doors 850 mm and corridor 1300 mm are below the minimum. <span class="src">DIN 18040-1</span></div>
+              <div class="m a t t53">Revised corridor to 1800 mm, doors to 900 mm. Round 2: <b class="p">48 of 48 pass</b>, plus 135 geometry and 20 brief checks.</div>
+              <div class="m u t t68">Show me the plan, and the timber option.</div>
+              <div class="m a t t74">Here they are. Both options pass.
+                <div class="k"><span class="g">✓ plan</span><span class="g">✓ 3D view</span><span class="g">✓ IFC4</span><span class="g">✓ OpenUSD</span></div>
+              </div>
+            </div>
+            <div class="composer"><span class="caret"></span>Ask for a change…</div>
+          </div>
+
+          <div class="viewport">
+            <span class="vt">live model</span>
+            <div class="status"><span class="st0">checks waiting</span><span class="st1">23 of 48 fail</span><span class="st2">✓ all checks pass</span></div>
+
+            <div class="vl">
+              <svg viewBox="0 0 560 420" width="92%" aria-hidden="true">
+                <g class="t t10">
+                  <polygon points="40,250 330,370 520,272 230,152" fill="#EFEADF" stroke="#A8A29E" stroke-width="1.2"/>
+                  <polygon points="96,248 322,342 460,271 234,177" fill="none" stroke="#B33F1F" stroke-width="1.2" stroke-dasharray="6 5"/>
+                </g>
+                <text class="t t14" x="62" y="300" font-family="DM Sans, sans-serif" font-size="13" fill="#78716C">plot 40 × 30 m</text>
+                <text class="t t14" x="404" y="314" font-family="DM Sans, sans-serif" font-size="13" fill="#B33F1F">setback 3 m</text>
+                <g class="t t35 grow"><polygon points="130,250 300,320 410,263 240,193" fill="#EDE9E2" stroke="#78716C"/><polygon points="130,250 300,320 300,262 130,192" fill="#E3DED5" stroke="#78716C"/><polygon points="300,320 410,263 410,205 300,262" fill="#D6D0C5" stroke="#78716C"/></g>
+                <g class="t t39 grow"><polygon points="130,192 300,262 300,204 130,134" fill="#E3DED5" stroke="#78716C"/><polygon points="300,262 410,205 410,147 300,204" fill="#D6D0C5" stroke="#78716C"/><polygon points="130,134 300,204 410,147 240,77" fill="#F5F2EC" stroke="#78716C"/></g>
+                <g class="bn1"><polygon points="180.6,107.8 350.6,177.8 359.4,173.2 189.4,103.2" fill="#F4C7B8" stroke="#B33F1F" stroke-width="1.5"/>
+                  <text x="318" y="112" font-family="DM Sans, sans-serif" font-size="13" font-weight="700" fill="#B33F1F">corridor 1300 mm ✗</text></g>
+                <g class="bn2"><polygon points="174,111.2 344,181.2 366,169.8 196,99.8" fill="#CFE6D6" stroke="#2F6B3E" stroke-width="1.5"/>
+                  <text x="318" y="112" font-family="DM Sans, sans-serif" font-size="13" font-weight="700" fill="#2F6B3E">corridor 1800 mm ✓</text></g>
+              </svg>
+            </div>
+
+            <div class="loopbar" aria-hidden="true"><span class="lr"><i class="r1">Round 1</i><i class="r2">Round 2</i></span><span class="ls lg">Generate</span>→<span class="ls lc">Check</span>→<span class="ls lf">Fix</span>↻</div>
+
+            <div class="vl t t78">
+              <div class="duo">
+                <div><span class="cap2">plan · ground floor</span>
+                  <svg viewBox="0 0 300 180" width="88%" aria-hidden="true">
+                    <rect x="20" y="20" width="260" height="140" fill="#FFFFFF" stroke="#1C1917" stroke-width="3"/>
+                    <rect x="20" y="78" width="260" height="24" fill="#FBEDE6"/>
+                    <line x1="20" y1="78" x2="280" y2="78" stroke="#1C1917" stroke-width="2"/><line x1="20" y1="102" x2="280" y2="102" stroke="#1C1917" stroke-width="2"/>
+                    <line x1="85" y1="20" x2="85" y2="78" stroke="#1C1917" stroke-width="2"/><line x1="150" y1="20" x2="150" y2="78" stroke="#1C1917" stroke-width="2"/><line x1="215" y1="20" x2="215" y2="78" stroke="#1C1917" stroke-width="2"/>
+                    <line x1="110" y1="102" x2="110" y2="160" stroke="#1C1917" stroke-width="2"/><line x1="200" y1="102" x2="200" y2="160" stroke="#1C1917" stroke-width="2"/>
+                    <text x="150" y="94" text-anchor="middle" font-size="10" fill="#B33F1F" font-family="DM Sans, sans-serif">corridor 1800</text>
+                    <text x="65" y="136" text-anchor="middle" font-size="10" fill="#57534E" font-family="DM Sans, sans-serif">waiting</text>
+                  </svg>
+                </div>
+                <div><span class="cap2">option B · timber</span>
+                  <svg viewBox="0 0 300 180" width="88%" aria-hidden="true">
+                    <polygon points="40,110 170,160 250,124 120,74" fill="#E9DCCB" stroke="#78716C"/>
+                    <polygon points="40,110 170,160 170,104 40,54" fill="#D9C3A5" stroke="#78716C"/>
+                    <polygon points="170,160 250,124 250,68 170,104" fill="#C7AB86" stroke="#78716C"/>
+                    <polygon points="40,54 170,104 250,68 120,18" fill="#F2E8DA" stroke="#78716C"/>
+                    <g stroke="#9C8A70"><line x1="60" y1="92" x2="60" y2="68"/><line x1="85" y1="101" x2="85" y2="77"/><line x1="110" y1="111" x2="110" y2="87"/><line x1="135" y1="120" x2="135" y2="96"/></g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stepsbar">
+      <div class="sb sb1"><b>1 · Define the standard</b>Say what you want, in your words.</div>
+      <div class="sb sb2"><b>2 · Generated and checked, round by round</b>The building appears and fixes itself.</div>
+      <div class="sb sb3"><b>3 · Visualised and finalised</b>Plans, views and models, on request.</div>
+    </div>
+    <p class="note">Interface concept. Checks and numbers from the open-core demo.</p>
+    <script>
+    (function(){var f=document.getElementById('fit'),a=document.getElementById('app');
+      function fit(){var s=Math.min(1,f.clientWidth/1040);a.style.transform=s<1?'scale('+s+')':'';f.style.height=(600*s)+'px';}
+      fit();window.addEventListener('resize',fit);})();
+    </script>
+
+
+    <div class="btns">
+      <a class="pill terra" href="#pilot">Pilot it on a real project</a>
+      <a class="pill outline" href="https://github.com/awesome-aec/arch-harness">Open core on GitHub</a>
+    </div>
+  </div>
+</header>
+
+<section class="center">
+  <div class="wrap">
+    <p class="eyebrow">The problem</p>
+    <h2>Architects spend their time on lines, not ideas</h2>
+    <div class="pains">
+      <div class="pain">
+        <div class="x" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B33F1F" stroke-width="2"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg></div>
+        <h3>Every change means redrawing</h3><p>Move one wall, and plans, sections and areas follow by hand.</p>
+      </div>
+      <div class="pain">
+        <div class="x" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B33F1F" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div>
+        <h3>Code problems show up late</h3><p>Accessibility and setbacks are checked after the design is fixed.</p>
+      </div>
+      <div class="pain">
+        <div class="x" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B33F1F" stroke-width="2"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="13" width="7" height="7" stroke-dasharray="2 2"/></svg></div>
+        <h3>Few options get tested</h3><p>Fees and hours allow one or two variants, rarely the best one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="center cream">
+  <div class="wrap">
+    <p class="eyebrow">From a line to a loop</p>
+    <h2>Stop redrawing. Close the loop.</h2>
+    <div class="flows">
+      <div class="flow">
+        <h3>Today: a line</h3>
+        <p>Each step waits for the last. A code problem found late sends you back to redraw.</p>
+        <svg class="wide" viewBox="0 0 480 250" role="img"><title>Today: idea, draw, model, check code, hand over; a code problem found late sends the architect back to redraw by hand</title><defs><marker id="ak1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#78716C"/></marker><marker id="ar1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B33F1F"/></marker><marker id="ag1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6B3E"/></marker></defs><rect x="14" y="88" width="76" height="46" rx="10" fill="#FFFFFF" stroke="#A8A29E" stroke-width="1.4"/><text x="52.0" y="115.3" text-anchor="middle" font-size="12" fill="#1C1917">Idea</text><line x1="91" y1="111" x2="107" y2="111" stroke="#78716C" stroke-width="1.4" marker-end="url(#ak1)"/><rect x="108" y="88" width="76" height="46" rx="10" fill="#FFFFFF" stroke="#A8A29E" stroke-width="1.4"/><text x="146.0" y="115.3" text-anchor="middle" font-size="12" fill="#1C1917">Draw</text><line x1="185" y1="111" x2="201" y2="111" stroke="#78716C" stroke-width="1.4" marker-end="url(#ak1)"/><rect x="202" y="88" width="76" height="46" rx="10" fill="#FFFFFF" stroke="#A8A29E" stroke-width="1.4"/><text x="240.0" y="115.3" text-anchor="middle" font-size="12" fill="#1C1917">Model</text><line x1="279" y1="111" x2="295" y2="111" stroke="#78716C" stroke-width="1.4" marker-end="url(#ak1)"/><rect x="296" y="88" width="76" height="46" rx="10" fill="#FBEDE6" stroke="#B33F1F" stroke-width="1.4"/><text x="334.0" y="115.3" text-anchor="middle" font-size="12" fill="#B33F1F" font-weight="700">Check code</text><line x1="373" y1="111" x2="389" y2="111" stroke="#78716C" stroke-width="1.4" marker-end="url(#ak1)"/><rect x="390" y="88" width="76" height="46" rx="10" fill="#FFFFFF" stroke="#A8A29E" stroke-width="1.4"/><text x="428.0" y="115.3" text-anchor="middle" font-size="12" fill="#1C1917">Hand over</text><text x="334" y="74" text-anchor="middle" font-size="12" fill="#B33F1F" font-weight="700">found late</text><path d="M334,135 V196 H146 V139" fill="none" stroke="#B33F1F" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#ar1)"/><text x="240" y="222" text-anchor="middle" font-size="13" fill="#B33F1F">every change: redraw by hand, check again</text></svg><svg class="tall" viewBox="0 0 300 380" role="img"><title>Today: idea, draw, model, check code, hand over; a code problem found late sends the architect back to redraw by hand</title><defs><marker id="ak2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#78716C"/></marker><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B33F1F"/></marker><marker id="ag2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6B3E"/></marker></defs><rect x="60" y="10" width="150" height="44" rx="10" fill="#FFFFFF" stroke="#A8A29E" stroke-width="1.4"/><text x="135.0" y="37.4" text-anchor="middle" font-size="15" fill="#1C1917">Idea</text><line x1="135" y1="55" x2="135" y2="70" stroke="#78716C" stroke-width="1.4" marker-end="url(#ak2)"/><rect x="60" y="72" width="150" height="44" rx="10" fill="#FFFFFF" stroke="#A8A29E" stroke-width="1.4"/><text x="135.0" y="99.4" text-anchor="middle" font-size="15" fill="#1C1917">Draw</text><line x1="135" y1="117" x2="135" y2="132" stroke="#78716C" stroke-width="1.4" marker-end="url(#ak2)"/><rect x="60" y="134" width="150" height="44" rx="10" fill="#FFFFFF" stroke="#A8A29E" stroke-width="1.4"/><text x="135.0" y="161.4" text-anchor="middle" font-size="15" fill="#1C1917">Model</text><line x1="135" y1="179" x2="135" y2="194" stroke="#78716C" stroke-width="1.4" marker-end="url(#ak2)"/><rect x="60" y="196" width="150" height="44" rx="10" fill="#FBEDE6" stroke="#B33F1F" stroke-width="1.4"/><text x="135.0" y="223.4" text-anchor="middle" font-size="15" fill="#B33F1F" font-weight="700">Check code</text><line x1="135" y1="241" x2="135" y2="256" stroke="#78716C" stroke-width="1.4" marker-end="url(#ak2)"/><rect x="60" y="258" width="150" height="44" rx="10" fill="#FFFFFF" stroke="#A8A29E" stroke-width="1.4"/><text x="135.0" y="285.4" text-anchor="middle" font-size="15" fill="#1C1917">Hand over</text><text x="54" y="223" text-anchor="end" font-size="13" fill="#B33F1F" font-weight="700">late</text><path d="M211,218 H262 V94 H216" fill="none" stroke="#B33F1F" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#ar2)"/><text x="150" y="340" text-anchor="middle" font-size="15" fill="#B33F1F">every change: redraw by hand,</text><text x="150" y="360" text-anchor="middle" font-size="15" fill="#B33F1F">check again</text></svg>
+      </div>
+      <div class="flow">
+        <h3>ArchiLoops: a loop</h3>
+        <p>Set the standard once. Each round is generated, checked and fixed until every check passes.</p>
+        <svg class="wide" viewBox="0 0 480 250" role="img"><title>ArchiLoops: from your standard, each round is generated, checked and fixed until every check passes; the architect steers; plans, 3D and IFC come out</title><defs><marker id="ak3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#78716C"/></marker><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B33F1F"/></marker><marker id="ag3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6B3E"/></marker></defs><circle cx="210" cy="125" r="84" fill="none" stroke="#B33F1F" stroke-width="1.6"/><path d="M-7,-6 L7,0 L-7,6 z" fill="#B33F1F" transform="translate(282.7,83.0) rotate(60)"/><path d="M-7,-6 L7,0 L-7,6 z" fill="#B33F1F" transform="translate(210.0,209.0) rotate(180)"/><path d="M-7,-6 L7,0 L-7,6 z" fill="#B33F1F" transform="translate(137.3,83.0) rotate(-60)"/><rect x="168" y="24" width="84" height="34" rx="10" fill="#FFFFFF" stroke="#A8A29E" stroke-width="1.4"/><text x="210.0" y="45.7" text-anchor="middle" font-size="13" fill="#1C1917">Generate</text><rect x="241" y="150" width="84" height="34" rx="10" fill="#E7F2EA" stroke="#2F6B3E" stroke-width="1.4"/><text x="283.0" y="171.7" text-anchor="middle" font-size="13" fill="#2F6B3E" font-weight="700">Check</text><rect x="95" y="150" width="84" height="34" rx="10" fill="#FFFFFF" stroke="#A8A29E" stroke-width="1.4"/><text x="137.0" y="171.7" text-anchor="middle" font-size="13" fill="#1C1917">Fix</text><text x="210" y="118" text-anchor="middle" font-size="13" fill="#1C1917" font-weight="700">Your standard</text><text x="210" y="136" text-anchor="middle" font-size="12" fill="#57534E">codes · brief · style</text><text x="20" y="104" font-size="12" fill="#57534E">You steer</text><line x1="20" y1="114" x2="122" y2="114" stroke="#78716C" stroke-width="1.4" marker-end="url(#ak3)"/><line x1="296" y1="114" x2="342" y2="114" stroke="#2F6B3E" stroke-width="1.6" marker-end="url(#ag3)"/><rect x="346" y="90" width="120" height="48" rx="10" fill="#FFFFFF" stroke="#2F6B3E" stroke-width="1.4"/><text x="406.0" y="118.7" text-anchor="middle" font-size="13" fill="#2F6B3E" font-weight="700">Plans · 3D · IFC</text><text x="406" y="158" text-anchor="middle" font-size="12" fill="#2F6B3E">when every</text><text x="406" y="174" text-anchor="middle" font-size="12" fill="#2F6B3E">check passes</text><text x="210" y="236" text-anchor="middle" font-size="13" fill="#57534E">round after round, in one loop</text></svg><svg class="tall" viewBox="0 0 300 400" role="img"><title>ArchiLoops: from your standard, each round is generated, checked and fixed until every check passes; the architect steers; plans, 3D and IFC come out</title><defs><marker id="ak4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#78716C"/></marker><marker id="ar4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B33F1F"/></marker><marker id="ag4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6B3E"/></marker></defs><circle cx="160" cy="140" r="92" fill="none" stroke="#B33F1F" stroke-width="1.6"/><path d="M-8,-7 L8,0 L-8,7 z" fill="#B33F1F" transform="translate(239.7,94.0) rotate(60)"/><path d="M-8,-7 L8,0 L-8,7 z" fill="#B33F1F" transform="translate(160.0,232.0) rotate(180)"/><path d="M-8,-7 L8,0 L-8,7 z" fill="#B33F1F" transform="translate(80.3,94.0) rotate(-60)"/><rect x="110" y="26" width="100" height="38" rx="10" fill="#FFFFFF" stroke="#A8A29E" stroke-width="1.4"/><text x="160.0" y="50.4" text-anchor="middle" font-size="15" fill="#1C1917">Generate</text><rect x="192" y="168" width="96" height="38" rx="10" fill="#E7F2EA" stroke="#2F6B3E" stroke-width="1.4"/><text x="240.0" y="192.4" text-anchor="middle" font-size="15" fill="#2F6B3E" font-weight="700">Check</text><rect x="32" y="168" width="96" height="38" rx="10" fill="#FFFFFF" stroke="#A8A29E" stroke-width="1.4"/><text x="80.0" y="192.4" text-anchor="middle" font-size="15" fill="#1C1917">Fix</text><text x="160" y="134" text-anchor="middle" font-size="15" fill="#1C1917" font-weight="700">Your standard</text><text x="160" y="154" text-anchor="middle" font-size="13" fill="#57534E">codes · brief · style</text><text x="6" y="98" font-size="13" fill="#57534E">You steer</text><line x1="6" y1="108" x2="72" y2="108" stroke="#78716C" stroke-width="1.4" marker-end="url(#ak4)"/><line x1="160" y1="236" x2="160" y2="282" stroke="#2F6B3E" stroke-width="1.6" marker-end="url(#ag4)"/><rect x="70" y="286" width="180" height="46" rx="10" fill="#FFFFFF" stroke="#2F6B3E" stroke-width="1.4"/><text x="160.0" y="314.4" text-anchor="middle" font-size="15" fill="#2F6B3E" font-weight="700">Plans · 3D · IFC</text><text x="160" y="358" text-anchor="middle" font-size="14" fill="#2F6B3E">when every check passes</text><text x="160" y="386" text-anchor="middle" font-size="14" fill="#57534E">round after round, in one loop</text></svg>
+      </div>
+    </div>
+    <p class="teach"><b>Next: every project teaches the next one.</b> Lessons go back into your standard.</p>
+    <p class="talks">From Shicong Cao's talks: AI in AEC Helsinki · AIA Boston · NIBS Washington DC · BIG SEE · Buildtworlds</p>
+  </div>
+</section>
+
+<section class="case center">
+  <div class="wrap">
+    <p class="eyebrow">Loop 1</p>
+    <h2>The rule loop</h2>
+    <div class="meet"><div><small>Standard</small>Door and corridor widths, DIN 18040-1</div><span aria-hidden="true">→</span><div><small>The loop</small>Generate → check → fix, until all 48 checks pass</div></div>
+    <div class="fit cfit">
+      <div class="app sm capp" role="img" aria-label="Concept: the architect sets the office standard in a chat; the rules and style appear as a file">
+        <div class="tbar"><div class="dots"><i></i><i></i><i></i></div><div class="tabs"><span>clinic</span><span class="on">plan</span><span>rules/ DIN 18040-1</span></div></div>
+        <div class="body">
+          <div class="chat">
+            <div class="msgs">
+              <div class="m u">Standard: door and corridor widths to DIN 18040-1.</div>
+              <div class="m a">Round 1: <b class="f">23 of 48 checks fail.</b> Doors 850 mm, corridor 1300 mm. <span class="src">DIN 18040-1</span></div>
+              <div class="m a">Widened doors to 900 mm and the corridor to 1800 mm. Round 2: <b class="p">48 of 48 pass.</b></div>
+            </div>
+            <div class="composer"><span class="caret"></span>Ask for a change…</div>
+          </div>
+          <div class="viewport">
+            <span class="vt">plan · ground floor</span>
+            <span class="pillx good">✓ 48 of 48 pass</span>
+            <svg viewBox="0 0 560 380" width="86%" class="center-svg" aria-hidden="true">
+              <rect x="60" y="60" width="440" height="250" fill="#FFFFFF" stroke="#1C1917" stroke-width="4"/>
+              <rect x="60" y="164" width="440" height="42" fill="#E7F2EA"/>
+              <line x1="60" y1="164" x2="500" y2="164" stroke="#1C1917" stroke-width="2.5"/><line x1="60" y1="206" x2="500" y2="206" stroke="#1C1917" stroke-width="2.5"/>
+              <line x1="170" y1="60" x2="170" y2="164" stroke="#1C1917" stroke-width="2.5"/><line x1="280" y1="60" x2="280" y2="164" stroke="#1C1917" stroke-width="2.5"/><line x1="390" y1="60" x2="390" y2="164" stroke="#1C1917" stroke-width="2.5"/>
+              <line x1="210" y1="206" x2="210" y2="310" stroke="#1C1917" stroke-width="2.5"/><line x1="360" y1="206" x2="360" y2="310" stroke="#1C1917" stroke-width="2.5"/>
+              <g fill="#FFFFFF" stroke="#2F6B3E" stroke-width="2.5"><rect x="100" y="159" width="34" height="10"/><rect x="210" y="159" width="34" height="10"/><rect x="320" y="159" width="34" height="10"/><rect x="420" y="159" width="34" height="10"/><rect x="120" y="201" width="34" height="10"/><rect x="270" y="201" width="34" height="10"/></g>
+              <text x="280" y="190" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" fill="#2F6B3E">corridor 1300 → 1800 mm</text>
+              <text x="117" y="146" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#2F6B3E">door 850 → 900</text>
+              <text x="135" y="262" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" fill="#57534E">waiting</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="case center cream">
+  <div class="wrap">
+    <p class="eyebrow">Loop 2</p>
+    <h2>The site loop</h2>
+    <div class="meet"><div><small>Standard</small>Setbacks per MBO § 6: 0.4 H, at least 3 m</div><span aria-hidden="true">→</span><div><small>The loop</small>Build inside the buildable area, or explain why it cannot</div></div>
+    <div class="fit cfit">
+      <div class="app sm capp" role="img" aria-label="Concept: on a plot that is too small the AI explains why the design cannot pass">
+        <div class="tbar"><div class="dots"><i></i><i></i><i></i></div><div class="tabs"><span class="on">corner-plot</span><span>DESIGN.md</span><span>model.ifc</span></div></div>
+        <div class="body">
+          <div class="chat">
+            <div class="msgs">
+              <div class="m u">Standard: setbacks per MBO § 6. A smaller clinic on the corner plot, 20 × 16 m.</div>
+              <div class="m a"><b class="f">This layout cannot fit the site as briefed.</b> The double-loaded section needs 10,460 mm; the buildable depth after setbacks is 10,000 mm. <span class="src">MBO § 6</span></div>
+              <div class="m a">I won't relax a rule. Change the layout idea or the brief, and I'll run it again.</div>
+            </div>
+            <div class="composer"><span class="caret"></span>Ask for a change…</div>
+          </div>
+          <div class="viewport">
+            <span class="vt">live model</span>
+            <span class="pillx bad">cannot converge</span>
+            <svg viewBox="0 0 560 380" width="88%" class="center-svg" aria-hidden="true">
+              <rect x="110" y="60" width="340" height="272" fill="#EFEADF" stroke="#A8A29E" stroke-width="1.2"/>
+              <rect x="161" y="111" width="238" height="170" fill="none" stroke="#B33F1F" stroke-width="1.2" stroke-dasharray="6 5"/>
+              <rect x="170" y="104" width="220" height="184" fill="#E3DED5" fill-opacity=".85" stroke="#78716C"/>
+              <rect x="170" y="104" width="220" height="7" fill="#B33F1F" fill-opacity=".55"/>
+              <rect x="170" y="281" width="220" height="7" fill="#B33F1F" fill-opacity=".55"/>
+              <line x1="470" y1="111" x2="470" y2="281" stroke="#57534E"/>
+              <text x="478" y="200" font-family="DM Sans, sans-serif" font-size="13" fill="#57534E">10,000</text>
+              <text x="478" y="216" font-family="DM Sans, sans-serif" font-size="11" fill="#78716C">buildable</text>
+              <line x1="92" y1="104" x2="92" y2="288" stroke="#B33F1F"/>
+              <text x="84" y="200" text-anchor="end" font-family="DM Sans, sans-serif" font-size="13" fill="#B33F1F">10,460</text>
+              <text x="84" y="216" text-anchor="end" font-family="DM Sans, sans-serif" font-size="11" fill="#B33F1F">needed</text>
+              <text x="280" y="352" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" fill="#78716C">plot 20 × 16 m · setback 3 m</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="case center">
+  <div class="wrap">
+    <p class="eyebrow">Loop 3</p>
+    <h2>The option loop</h2>
+    <div class="meet"><div><small>Standard</small>Timber where it can be, compared on carbon</div><span aria-hidden="true">→</span><div><small>The loop</small>Vary → build in 3D → compare checks, cost and carbon</div></div>
+    <div class="fit cfit">
+      <div class="app sm capp" role="img" aria-label="Concept: masonry and timber options compared side by side with checks, cost and carbon">
+        <div class="tbar"><div class="dots"><i></i><i></i><i></i></div><div class="tabs"><span>clinic</span><span class="on">compare</span><span>model.ifc</span></div></div>
+        <div class="body">
+          <div class="chat">
+            <div class="msgs">
+              <div class="m u">Standard: timber where it can be. Compare it with masonry on carbon.</div>
+              <div class="m a">Both pass all 203 checks. Timber has about 42% less carbon and about 2.6× the material cost. <span class="src">illustrative data</span></div>
+              <div class="m u">Export both for the client meeting.</div>
+              <div class="m a">Done.
+                <div class="k"><span class="g">✓ plans</span><span class="g">✓ 3D views</span><span class="g">✓ IFC4</span></div>
+              </div>
+            </div>
+            <div class="composer"><span class="caret"></span>Ask for a change…</div>
+          </div>
+          <div class="viewport">
+            <span class="vt">compare</span>
+            <div class="duo2">
+              <div>
+                <svg viewBox="0 0 300 180" width="90%" aria-hidden="true">
+                  <polygon points="40,110 170,160 250,124 120,74" fill="#E7E5E4" stroke="#78716C"/>
+                  <polygon points="40,110 170,160 170,104 40,54" fill="#D6D3D1" stroke="#78716C"/>
+                  <polygon points="170,160 250,124 250,68 170,104" fill="#A8A29E" stroke="#78716C"/>
+                  <polygon points="40,54 170,104 250,68 120,18" fill="#F5F5F4" stroke="#78716C"/>
+                </svg>
+                <div class="optn">A · masonry</div>
+                <div class="optk"><span class="ok">✓ 203 checks</span><span>EUR 187 / m²</span><span>97.3 t CO2e</span></div>
+              </div>
+              <div>
+                <svg viewBox="0 0 300 180" width="90%" aria-hidden="true">
+                  <polygon points="40,110 170,160 250,124 120,74" fill="#E9DCCB" stroke="#78716C"/>
+                  <polygon points="40,110 170,160 170,104 40,54" fill="#D9C3A5" stroke="#78716C"/>
+                  <polygon points="170,160 250,124 250,68 170,104" fill="#C7AB86" stroke="#78716C"/>
+                  <polygon points="40,54 170,104 250,68 120,18" fill="#F2E8DA" stroke="#78716C"/>
+                  <g stroke="#9C8A70"><line x1="60" y1="92" x2="60" y2="68"/><line x1="85" y1="101" x2="85" y2="77"/><line x1="110" y1="111" x2="110" y2="87"/><line x1="135" y1="120" x2="135" y2="96"/></g>
+                </svg>
+                <div class="optn">B · timber</div>
+                <div class="optk"><span class="ok">✓ 203 checks</span><span>EUR 480 / m²</span><span>56.5 t CO2e</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+(function(){var fs=[].slice.call(document.querySelectorAll('.cfit'));
+  function fit(){fs.forEach(function(f){var a=f.firstElementChild,s=Math.min(1,f.clientWidth/1040);a.style.transform=s<1?'scale('+s+')':'';f.style.height=(520*s)+'px';});}
+  fit();window.addEventListener('resize',fit);})();
+</script>
+
+<section id="pilot" class="cta center">
+  <div class="wrap">
+    <p class="eyebrow" style="color:#F2A88E">Less redrawing. More architecture.</p>
+    <h2>Pilot it on your next early design.</h2>
+    <p class="lead">One of your real projects, set up and run with your team.</p>
+    <div class="btns"><a class="pill white" href="mailto:shicong@datadrivenaec.com?subject=ArchiLoops%20pilot">Get in touch</a></div>
+    <p class="fine">Open core: <a href="https://github.com/awesome-aec/arch-harness" style="color:#D6D3D1">arch-harness</a> · A simplified model for early design, not a building-permit review.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><b style="color:var(--terra)">ArchiLoops</b> · Founded by Shicong Cao, architect · Berlin</span>
+    <span>Open core: <a href="https://github.com/awesome-aec/arch-harness">arch-harness</a></span>
+  </div>
+</footer>
+</body>
+</html>
